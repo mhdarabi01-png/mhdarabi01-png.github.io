@@ -40,7 +40,7 @@ body.light h1,body.light h2,body.light h3,body.light h4,body.light .q{color:#b45
 body.light .muted{color:#475569!important} body.light th{background:#e2e8f0!important;color:#7c2d12!important}
 body.light th,body.light td{border-color:#94a3b8!important} body.light .teach{background:#fef3c7!important;color:#451a03!important}
 body.light summary{color:#b45309!important}
-.locked{opacity:.55;filter:grayscale(.7);cursor:not-allowed!important}.levelbadge{display:inline-block;background:#7f1d1d;color:#fff;border-radius:99px;padding:2px 12px;font-size:13px}.levelbadge.open{background:#14532d}.lesson{border:2px solid #a17a22;background:#221809;border-radius:16px;padding:14px;cursor:pointer;text-align:center}.lesson:hover{border-color:#ffd84d}.profile{display:flex;gap:8px;align-items:center;border:1px solid #a17a22;border-radius:14px;padding:10px;margin:8px 0;background:#241a0d}.profile button{width:auto;margin:0}
+.locked{opacity:.55;filter:grayscale(.7);cursor:not-allowed!important}.levelbadge{display:inline-block;background:#7f1d1d;color:#fff;border-radius:99px;padding:2px 12px;font-size:13px}.levelbadge.open{background:#14532d}.lessonSteps{line-height:2.1;padding-right:20px}.lessonQ{border:1px solid #a17a22;border-radius:12px;padding:10px;margin:8px 0;background:#1b1206}.lesson{border:2px solid #a17a22;background:#221809;border-radius:16px;padding:14px;cursor:pointer;text-align:center}.lesson:hover{border-color:#ffd84d}.profile{display:flex;gap:8px;align-items:center;border:1px solid #a17a22;border-radius:14px;padding:10px;margin:8px 0;background:#241a0d}.profile button{width:auto;margin:0}
 body.light .lesson,body.light .profile{background:#f1f5f9!important;color:#1f2937!important}
 .tabbar{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:8px;z-index:5;background:var(--card,#19120a);padding:8px;border-radius:16px;border:1px solid #a17a22}
 .tabbtn{flex:1;min-width:92px;width:auto;margin:0;padding:10px 8px;font-size:15px;background:#2b1d0c}
@@ -625,14 +625,95 @@ function teacherViewStudent(nc){if(!teacherSession){alert('فقط معلم وا�
 
 // ===== آموزش جدول‌ها (درس کوتاه + مثال + تمرین) =====
 const LESSON_TRICKS={1:'ضرب در ۱ یعنی خود عدد؛ هیچ دسته‌ای اضافه یا کم نمی‌شود.',2:'برای ضرب در ۲، عدد را دو بار با هم جمع کن؛ مثل شمارش دوتا دوتا.',3:'ضرب در ۳ یعنی سه بار جمع کردن؛ با انگشت‌های یک دست بشمار.',4:'ضرب در ۴ را می‌توانی از دوبرابرِ دوبرابر پیدا کنی: اول ×۲، بعد باز ×۲.',5:'پاسخ ضرب در ۵ همیشه به ۰ یا ۵ ختم می‌شود؛ روی ساعت بشمار: ۵،۱۰،۱۵،۲۰...',6:'ضرب در ۶ یعنی ×۵ به‌علاوهٔ خود عدد؛ یا ×۲ و ×۳ با هم.',7:'برای ۷×۸ و ۷×۹ از شمارش پله‌ای کمک بگیر: ۷،۱۴،۲۱،۲۸،۳۵،۴۲،۴۹،۵۶،۶۳.',8:'ضرب در ۸ یعنی سه بار دوبرابر کردن؛ یا ×۴ و بعد ×۲.',9:'ترفند انگشت ۹: برای ۹×y انگشت yام را خم کن؛ سمت چپ = دهگان، سمت راست = یکان.',10:'ضرب در ۱۰ یعنی یک صفر جلوی عدد بگذار.'};
-function showLessons(){let el=$('lessons');if(!el)return;
- el.innerHTML=Array.from({length:10},(_,i)=>{let n=i+1;return `<div class="lesson" onclick="showLesson(${n})"><b style="color:#ffd84d;font-size:20px">ضرب در ${n}</b><p>${LESSON_TRICKS[n]}</p></div>`}).join('')}
-function showLesson(n){let rows=Array.from({length:10},(_,i)=>{let b=i+1;return `<div class="shelfrow">${'🟡'.repeat(Math.min(b,10))} &nbsp; ${n} × ${b} = ${n*b} &nbsp;<span class="muted">(${Array(n).fill(b).join('+')})</span></div>`}).join('');
- $('lessonBox').innerHTML=`<div class="card" style="margin-top:14px"><h3 style="color:#ffd84d">📚 آموزش ضرب در ${n}</h3>
- <p>ضرب یعنی جمع تکراری و دسته‌بندی؛ مثل چیدن کالا در قفسه فروشگاه:</p><div class="shelf">${rows}</div>
- <div class="teach">💡 <b>ترفند ${n}:</b> ${LESSON_TRICKS[n]}<br>🔁 خاصیت جابه‌جایی: ${n}×${Math.min(n+3,10)} = ${Math.min(n+3,10)}×${n} = ${n*Math.min(n+3,10)}</div>
- <div class="row"><button onclick="practiceTable(${n})">🎯 تمرین جدول ${n}</button><button class="smallbtn" onclick="$('lessonBox').innerHTML='';window.scrollTo({top:0,behavior:'smooth'})">بستن درس</button></div></div>`;
+const LESSONS={
+0:{t:'ضرب یعنی چه؟ (درس پایه)',goal:'بفهمی ضرب همان جمع تکراری و دسته‌بندی است، نه یک قانون حفظی.',
+ story:'مادرت ۳ سبد خرید آورده است. در هر سبد ۴ سیب است. برای شمردن همهٔ سیب‌ها لازم نیست یکی‌یکی بشماری: می‌گویی «۳ دستهٔ ۴ تایی» یعنی ۳ × ۴.',
+ steps:['<b>ضرب = جمع تکراری:</b> ۳ × ۴ همان ۴ + ۴ + ۴ است.','<b>دسته‌بندی:</b> عدد اول = تعداد دسته‌ها، عدد دوم = تعداد هر دسته.','<b>قفسه و آرایه:</b> اگر ۳ ردیف داشته باشیم و در هر ردیف ۴ تا، روی هم ۳ × ۴ می‌شود؛ ردیف × ستون.','<b>خاصیت جابه‌جایی:</b> ۳ × ۴ = ۴ × ۳؛ فقط دسته‌ها را جابه‌جا کردی، تعداد کل عوض نمی‌شود.','<b>ضرب در ۱ و ۰:</b> هر عدد × ۱ = خودش؛ هر عدد × ۰ = ۰ (هیچ دسته‌ای نداریم).'],
+ tricks:['اگر شک کردی، دو راه بساز: یکی با جمع تکراری، یکی با قفسه؛ اگر هر دو یکی شد، جواب درست است.'],
+ mistakes:['۳ × ۴ را با ۳ + ۴ اشتباه نگیر؛ ۳ × ۴ یعنی ۴ سه بار تکرار شود، نه ۳ به‌علاوهٔ ۴.','عدد اول و دوم را قاطی نکن: «۳ دستهٔ ۴ تایی» با «۴ دستهٔ ۳ تایی» جواب یکسان دارد، ولی معنای داستان فرق می‌کند.'],
+ checks:[['۳ دستهٔ ۴ تایی روی هم چند تا می‌شود؟',12],['۴ × ۳ چند است؟',12],['۵ × ۱ چند است؟',5],['۶ × ۰ چند است؟',0]]},
+1:{t:'ضرب در ۱',goal:'یاد بگیری هر عدد ضرب در ۱ خودش می‌ماند.',
+ story:'در هر جعبه ۱ مداد است و ۷ جعبه داریم؛ ۷ دستهٔ ۱ تایی یعنی ۷ × ۱ = ۷.',
+ steps:['۱ × n = n و n × ۱ = n','یعنی فقط یک دسته از آن عدد داریم؛ چیزی اضافه نمی‌شود.'],
+ tricks:['هر وقت ۱ را در ضرب دیدی، جواب همان عدد دیگر است.'],
+ mistakes:['۱ × ۱ = ۱ است، نه ۲.'],
+ checks:[['۸ × ۱ چند است؟',8],['۱ × ۹ چند است؟',9],['۱۰ × ۱ چند است؟',10]]},
+2:{t:'ضرب در ۲ (دوبرابر)',goal:'بتوانی هر عدد را دوبرابر کنی، حتی بدون فکر کردن.',
+ story:'هر جفت کفش ۲ لنگه دارد؛ ۶ جفت کفش یعنی ۶ دستهٔ ۲ تایی: ۲، ۴، ۶، ۸، ۱۰، ۱۲.',
+ steps:['۲ × n = n + n (دوبرابر)','دوتا دوتا بشمار: ۲،۴،۶،۸،۱۰،۱۲،۱۴،۱۶،۱۸،۲۰','دوبرابر کردن را از دوبرابر کردن عدد کوچک‌تر بساز: ۲×۷ = ۲×۵ + ۲×۲ = ۱۰+۴'],
+ tricks:['دوبرابر = دو برابر همان عدد؛ ۲×۹ = ۹+۹ = ۱۸.'],
+ mistakes:['۲×۶ را با ۲+۶ (=۸) اشتباه نگیر؛ ۲×۶ = ۱۲ است.'],
+ checks:[['۲ × ۷ چند است؟',14],['۲ × ۹ چند است؟',18],['۲ × ۸ چند است؟',16]]},
+3:{t:'ضرب در ۳ (سه‌برابر)',goal:'سه‌برابر هر عدد را سریع پیدا کنی.',
+ story:'سه چرخ دوچرخه ۳ چرخ دارد؛ ۵ دوچرخه یعنی ۵ دستهٔ ۳ تایی: ۳،۶،۹،۱۲،۱۵.',
+ steps:['۳ × n = n + n + n','سه‌تا سه‌تا بشمار: ۳،۶،۹،۱۲،۱۵،۱۸،۲۱،۲۴،۲۷،۳۰','از دوبرابر کمک بگیر: ۳×۷ = ۲×۷ + ۷ = ۱۴+۷ = ۲۱'],
+ tricks:['۳ × n = دوبرابر n به‌علاوهٔ خود n.'],
+ mistakes:['۳×۸ را با ۳+۸ (=۱۱) اشتباه نگیر؛ ۳×۸ = ۲۴ است.'],
+ checks:[['۳ × ۶ چند است؟',18],['۳ × ۸ چند است؟',24],['۳ × ۹ چند است؟',27]]},
+4:{t:'ضرب در ۴ (دوبرابرِ دوبرابر)',goal:'با دو بار دوبرابر کردن، جدول ۴ را بدون حفظ کردن بسازی.',
+ story:'هر بسته ۴ مداد دارد؛ ۶ بسته یعنی ۶ دستهٔ ۴ تایی. برای شمردن، اول ۶ را دوبرابر کن (۱۲)، بعد باز دوبرابر کن (۲۴).',
+ steps:['۴ × n = دوبرابرِ (دوبرابرِ n)','۴ × ۶: ۶+۶=۱۲ و ۱۲+۱۲=۲۴','۴ × n = ۲ × n + ۲ × n'],
+ tricks:['هر عدد را دو بار دوبرابر کن؛ همین می‌شود ضرب در ۴.'],
+ mistakes:['۴×۷ را با ۴+۷ اشتباه نگیر؛ ۴×۷ = ۲۸ است.'],
+ checks:[['۴ × ۵ چند است؟',20],['۴ × ۷ چند است؟',28],['۴ × ۹ چند است؟',36]]},
+5:{t:'ضرب در ۵ (ساعت‌شمار)',goal:'جدول ۵ را با ساعت و الگوی ۰ و ۵ مسلط شوی.',
+ story:'عقربهٔ ساعت هر عدد ۵ دقیقه جلو می‌رود: ۵،۱۰،۱۵،۲۰،۲۵،۳۰،۳۵،۴۰،۴۵،۵۰.',
+ steps:['۵ × n = n بار ۵ تا','جواب‌ها همیشه به ۰ یا ۵ ختم می‌شوند.','۵ × n = نصفِ ۱۰ × n (مثلاً ۵×۸ = نصف ۸۰ = ۴۰)'],
+ tricks:['۵ × عدد زوج = نصفِ آن عدد با یک صفر (۵×۶: نصف ۶=۳ پس ۳۰).'],
+ mistakes:['۵×۷ را ۳۵ بزن نه ۳۰؛ ۷ بار ۵ تا می‌شود ۳۵.'],
+ checks:[['۵ × ۶ چند است؟',30],['۵ × ۸ چند است؟',40],['۵ × ۹ چند است؟',45]]},
+6:{t:'ضرب در ۶ (۵ به‌علاوهٔ خودش)',goal:'جدول ۶ را از جدول ۵ و ۳ بسازی.',
+ story:'هر جعبه ۶ تخم‌مرغ دارد؛ ۴ جعبه یعنی ۴ دستهٔ ۶ تایی. ۴×۵=۲۰ و ۴×۱=۴ پس ۴×۶=۲۴.',
+ steps:['۶ × n = ۵ × n + n','۶ × n = ۲ × n + ۴ × n','۶×۷: ۵×۷=۳۵ و +۷ = ۴۲'],
+ tricks:['اول ×۵، بعد خود عدد را اضافه کن.'],
+ mistakes:['۶×۸ را با ۶+۸ اشتباه نگیر؛ ۶×۸ = ۴۸ است.'],
+ checks:[['۶ × ۷ چند است؟',42],['۶ × ۸ چند است؟',48],['۶ × ۹ چند است؟',54]]},
+7:{t:'ضرب در ۷ (پله‌ای)',goal:'جدول ۷ را با شمارش پله‌ای و کمک از جدول‌های نزدیک بزنی.',
+ story:'۷ روز هفته داریم؛ ۶ هفته یعنی ۶ دستهٔ ۷ تایی: ۷،۱۴،۲۱،۲۸،۳۵،۴۲.',
+ steps:['هفت‌تا هفت‌تا بشمار: ۷،۱۴،۲۱،۲۸،۳۵،۴۲،۴۹،۵۶،۶۳،۷۰','۷ × n = ۵ × n + ۲ × n','۷×۸ = ۷×۵ + ۷×۳ = ۳۵+۲۱ = ۵۶'],
+ tricks:['سخت‌ترین‌ها را با نزدیک‌ترین جدول بساز: ۷×۹ = ۷×۱۰ − ۷ = ۷۰−۷ = ۶۳.'],
+ mistakes:['۷×۸ را با ۷+۸ اشتباه نگیر؛ ۷×۸ = ۵۶ است.'],
+ checks:[['۷ × ۶ چند است؟',42],['۷ × ۸ چند است؟',56],['۷ × ۹ چند است؟',63]]},
+8:{t:'ضرب در ۸ (سه بار دوبرابر)',goal:'جدول ۸ را با دوبرابر کردن پشت‌سرهم بسازی.',
+ story:'هر عنکبوت ۸ پا دارد؛ ۵ عنکبوت یعنی ۵ دستهٔ ۸ تایی. ۵→۱۰→۲۰→۴۰.',
+ steps:['۸ × n = دوبرابرِ (دوبرابرِ (دوبرابرِ n))','۸ × ۵: ۵→۱۰→۲۰→۴۰','۸ × n = ۴ × n + ۴ × n'],
+ tricks:['سه بار دوبرابر کن؛ یا ۱۰×n منهای ۲×n (۸×۷ = ۷۰−۱۴ = ۵۶).'],
+ mistakes:['۸×۶ را با ۸+۶ اشتباه نگیر؛ ۸×۶ = ۴۸ است.'],
+ checks:[['۸ × ۴ چند است؟',32],['۸ × ۶ چند است؟',48],['۸ × ۷ چند است؟',56]]},
+9:{t:'ضرب در ۹ (ترفند انگشت و ۱۰ منهای یکی)',goal:'جدول ۹ را با دو ترفند سریع و بدون حفظ کردن بزنی.',
+ story:'۹ × ۴ یعنی ۱۰ بار ۴ منهای یک بار ۴: ۴۰ − ۴ = ۳۶.',
+ steps:['۹ × n = ۱۰ × n − n','۹ × ۷ = ۷۰ − 7 = ۶۳','ترفند انگشت: برای ۹×n انگشت nام را خم کن؛ سمت چپ دهگان، سمت راست یکان.','جمع رقم‌های جواب همیشه ۹ می‌شود (۳۶ → ۳+۶=۹).'],
+ tricks:['یک صفر جلوی عدد بگذار و خود عدد را کم کن.'],
+ mistakes:['۹×۶ را با ۹+۶ اشتباه نگیر؛ ۹×۶ = ۵۴ است.'],
+ checks:[['۹ × ۶ چند است؟',54],['۹ × ۷ چند است؟',63],['۹ × ۸ چند است؟',72]]},
+10:{t:'ضرب در ۱۰',goal:'یاد بگیری ضرب در ۱۰ فقط یک صفر اضافه می‌کند.',
+ story:'۱۰ بستهٔ ۷ تایی می‌شود ۷۰؛ چون هر دسته ۱۰ تا است، تعداد دسته‌ها یک صفر می‌گیرد.',
+ steps:['۱۰ × n = n با یک صفر در سمت راست','۱۰ × ۷ = ۷۰','۱۰ × ۱۰ = ۱۰۰'],
+ tricks:['فقط یک صفر به عدد اضافه کن.'],
+ mistakes:['۱۰×۳ را ۳۰ بزن نه ۱۳؛ صفر اضافه می‌شود، عدد عوض نمی‌شود.'],
+ checks:[['۱۰ × ۶ چند است؟',60],['۱۰ × ۸ چند است؟',80],['۱۰ × ۹ چند است؟',90]]}};
+let lessonCheckAns={};
+function showLessons(){let el=$('lessons');if(!el)return;let d=stu?myData():null;
+ el.innerHTML=[0,1,2,3,4,5,6,7,8,9,10].map(n=>{let L=LESSONS[n];let m=d&&n>=1&&d.mastery?d.mastery[n]:null;
+  let st=m!==null&&m!==undefined?`<span class="levelbadge ${m>=80?'open':''}">${m>=80?'مسلط ✔':m>0?m+'٪':''}</span>`:'';
+  return `<div class="lesson" onclick="showLesson(${n})"><b style="color:#ffd84d;font-size:19px">${n===0?'🧩 '+L.t:'ضرب در '+n}</b> ${st}<p>${n===0?'پایه و مفهوم ضرب، قفسه و جابه‌جایی':LESSON_TRICKS[n]}</p></div>`}).join('')}
+function showLesson(n){n=Number(n);let L=LESSONS[n];if(!L)return;lessonCheckAns={};
+ let rows='';if(n>=1){rows=Array.from({length:10},(_,i)=>{let b=i+1;return `<div class="shelfrow">${'🟡'.repeat(Math.min(n,10))} &nbsp; ${n} × ${b} = ${n*b} &nbsp;<span class="muted">(${Array(n).fill(b).join('+')})</span></div>`}).join('')}
+ else{rows=`<div class="shelfrow">۳ ردیف × ۴ تا = ${'🔴'.repeat(4)}<br>${'🔴'.repeat(4)}<br>${'🔴'.repeat(4)} → ۴+۴+۴ = ۱۲</div>`}
+ let checks=L.checks.map((c,i)=>`<div class="lessonQ" data-i="${i}"><p><b>❓ ${c[0]}</b></p><div class="row" id="lc${i}">${opts(c[1]).map(v=>`<button class="smallbtn" onclick="lessonCheck(${n},${i},${v})">${v}</button>`).join('')}</div><p class="muted" id="lcf${i}"></p></div>`).join('');
+ $('lessonBox').innerHTML=`<div class="card" style="margin-top:14px"><h3 style="color:#ffd84d">📚 ${n===0?L.t:'آموزش ضرب در '+n}</h3>
+ <div class="teach">🎯 <b>هدف این درس:</b> ${L.goal}</div>
+ <p>📖 <b>داستان:</b> ${L.story}</p>
+ <h4 style="color:#ffd84d">🪜 قدم‌به‌قدم یاد بگیر:</h4><ol class="lessonSteps">${L.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+ <div class="shelf">${rows}</div>
+ <div class="teach">💡 <b>ترفند:</b> ${L.tricks.join(' ')}<br>🔁 <b>خاصیت جابه‌جایی:</b> ${n>=1?`${n}×${Math.min(n+3,10)} = ${Math.min(n+3,10)}×${n} = ${n*Math.min(n+3,10)}`:'۳×۴ = ۴×۳ = ۱۲'}</div>
+ <div class="teach" style="border-color:#f59e0b">⚠️ <b>اشتباه‌های رایج:</b><ul>${L.mistakes.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <h4 style="color:#ffd84d">🧠 خودت را امتحان کن:</h4>${checks}
+ <div class="row">${n>=1?`<button onclick="practiceTable(${n})">🎯 تمرین جدول ${n}</button>`:''}<button class="smallbtn" onclick="$('lessonBox').innerHTML='';window.scrollTo({top:0,behavior:'smooth'})">بستن درس</button></div></div>`;
  $('lessonBox').scrollIntoView({behavior:'smooth'})}
+function lessonCheck(n,i,v){let L=LESSONS[n];let ok=v===L.checks[i][1];let f=$('lcf'+i);if(!f)return;
+ f.innerHTML=ok?'✅ آفرین! درست بود 🎉':'❌ نه؛ دوباره فکر کن. از ترفند بالا کمک بگیر.';
+ f.style.color=ok?'#86efac':'#ff8f8f';if(ok){let b=$('lc'+i);if(b)b.querySelectorAll('button').forEach(x=>x.disabled=true);beep&&beep(true)}}
 
 // ===== آزمون رسمی: بدون راهنمایی حین آزمون، نتیجه در پایان =====
 let curExam=false;
