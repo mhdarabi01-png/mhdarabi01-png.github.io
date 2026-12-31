@@ -288,14 +288,14 @@ const SHELF_ITEMS=[{n:'شوینده',e:'🧴'},{n:'تنقلات',e:'🍪'},{n:'�
 let SESSION_PAIRS=[];
 function shuffled(arr){arr=[...arr];for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function buildSessionPairs(n,focus){
- let pairs=[]; let cols=focus?[focus]:shuffled([2,3,4,5,6,7,8,9]);
+ let pairs=[]; let fn=Number(focus); let cols=(focus&&fn>=1&&fn<=10)?[fn]:shuffled([2,3,4,5,6,7,8,9]);
  // پوشش: هر جدول ۲ تا ۹ دست‌کم یک بار، بعد ترکیب‌های تازه و بدون تکرار در جلسه
  let rows=shuffled([2,3,4,5,6,7,8,9]);
  cols.forEach((c,i)=>{let r=rows[i%rows.length];pairs.push(Math.random()<.5?[c,r]:[r,c])});
  let all=[]; for(let a=1;a<=10;a++)for(let b=1;b<=10;b++){if(b>=a)all.push([a,b])}
  all=shuffled(all);
  for(let pr of all){if(pairs.length>=n)break;let k=Math.min(...pr)+'x'+Math.max(...pr);if(!pairs.some(x=>Math.min(x[0],x[1])+'x'+Math.max(x[0],x[1])===k))pairs.push(pr)}
- return shuffled(pairs).slice(0,n)}
+ return shuffled(pairs).slice(0,n).filter(x=>x&&typeof x[0]==='number'&&typeof x[1]==='number'&&x[0]>=1&&x[1]>=1)}
 function shelfVisual(pl,a,b){
  let rows='';for(let r=0;r<a;r++)rows+=`<div class="shelfrow">${pl.emoji.repeat(b)}</div>`;
  return `<p class="muted">📍 روز ${pl.day} از ۳۰ — ${pl.name}</p><div style="text-align:center"><span class="shelf">${rows}</span><br><span class="muted">${a} ردیف/قفسه × ${b} تا در هر ردیف</span></div>`}
