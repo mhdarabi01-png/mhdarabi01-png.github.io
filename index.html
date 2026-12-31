@@ -88,6 +88,25 @@ body.light .lesson,body.light .profile{background:#f1f5f9!important;color:#1f293
  #game .q{margin:4px 2px;line-height:1.6}
  #game .opts button{min-height:46px;padding:10px 8px}
 }
+
+.advwrap{position:relative;margin:10px 0 4px;border:2px solid #a17a22;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#1b1206,#0d0904)}
+.advwrap svg{display:block;width:100%;height:auto;max-height:54vh}
+.advtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#2a1a08;border-bottom:1px solid #a17a22;font-size:13px}
+.advtop b{color:#ffd84d}
+.advnode{cursor:pointer}
+.advnode.locked{cursor:not-allowed;opacity:.55}
+.advnode:not(.locked):hover circle.nodebg{filter:brightness(1.25)}
+.heroPick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.heroPick button{background:#241a0d;border:2px solid #a17a22;color:#ffe9a8;font-size:13px;padding:8px 4px;margin:0}
+.heroPick button.sel{border-color:#ffd84d;background:#3a2c05}
+.heroPick .em{display:block;font-size:26px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.heroMark{animation:bob 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes glow{0%,100%{opacity:.35}50%{opacity:.9}}
+.landGlow{animation:glow 2.4s ease-in-out infinite}
+body.light .advtop{background:#f1f5f9;color:#1f2937}
+body.light .advwrap{background:linear-gradient(180deg,#e0f2fe,#f8fafc)}
+body.light .heroPick button{background:#f1f5f9;color:#1f2937}
 </style></head><body><div class="wrap">
 <h1>⭐ بازی جدول ضرب ⭐</h1><p class="sub">کلاس سوم • از ۱ تا ۱۰ • سناریوهای واقعی، قفسه و هوش</p>
 
@@ -196,7 +215,7 @@ body.light .lesson,body.light .profile{background:#f1f5f9!important;color:#1f293
 <button class="tabbtn" data-tab="paneGroup" onclick="switchTab('paneGroup',true)">👥 گروه و رتبه‌ها</button></div>
 <div id="mission" class="mission"></div>
 <div id="challengeCard" class="card" style="border:2px solid #ffd84d;margin:10px 0;text-align:center"><h3 style="color:#ffd84d;margin:4px 0">⏱️ چالش زمانی ۶۰ ثانیه‌ای</h3><p class="muted">هرچه بیشتر درست بزنی، امتیاز بیشتر! پاسخ سریع (زیر ۳ ثانیه) <b style="color:#ffd84d">+۵ امتیاز سرعتی</b> دارد ⭐ — هر وقت خواستی بازی کن.</p><button onclick="startChallenge()">▶️ شروع چالش</button></div>
-<p id="dailyMsg" class="muted"></p><div id="levels" class="grid"></div><h3 style="color:#ffd84d;margin-top:20px">📚 آموزش جدول‌ها</h3><div id="lessons" class="grid"></div><div id="lessonBox"></div><h3 style="color:#ffd84d;margin-top:20px">📝 آزمون رسمی</h3><div id="exams" class="grid"></div><div id="groupPanel"></div>
+<div id="adventure"></div><p id="dailyMsg" class="muted"></p><div id="levels" class="grid" style="display:none"></div><h3 style="color:#ffd84d;margin-top:20px">📚 آموزش جدول‌ها</h3><div id="lessons" class="grid"></div><div id="lessonBox"></div><h3 style="color:#ffd84d;margin-top:20px">📝 آزمون رسمی</h3><div id="exams" class="grid"></div><div id="groupPanel"></div>
 <div id="customHome"></div><div id="customLessons"></div><div id="dash"></div>
 <button class="smallbtn" onclick="showDashboard()">📊 داشبورد و پیشرفت من</button>
 <button class="smallbtn" onclick="showGroup()" style="background:#7f1d1d">👥 داشبورد گروه من</button>
@@ -347,6 +366,42 @@ function buildLevelPairs(lv,n){let L=LEVELS[lv-1],pairs=[],used=new Set();
  let cols=shuffled(Array.from({length:L.max-L.min+1},(_,i)=>L.min+i));
  for(let i=0;i<Math.min(n,cols.length);i++){let b=R(L.min,L.max);let k=Math.min(cols[i],b)+'x'+Math.max(cols[i],b);used.add(k);pairs.push([cols[i],b])}
  while(pairs.length<n)pairs.push(rec());return shuffled(pairs)}
+
+// ===== فاز ۱: نقشه ماجراجویی =====
+const LANDS=[
+ {n:1,name:'جنگل اعداد',emoji:'🌳',x:115,y:425,color:'#22c55e',story:'از جنگل اعداد شروع کن و راه را باز کن!'},
+ {n:2,name:'بازار شهر',emoji:'🏪',x:285,y:345,color:'#f59e0b',story:'در بازار شهر، مشتری‌ها منتظر کمک تو هستند.'},
+ {n:3,name:'غار ضرب',emoji:'🪨',x:475,y:400,color:'#a78bfa',story:'کلید طلایی در دل غار ضرب پنهان است.'},
+ {n:4,name:'جزیره گنج',emoji:'🏝️',x:655,y:255,color:'#38bdf8',story:'با قایق به جزیره گنج برو و صندوق را باز کن.'},
+ {n:5,name:'قلعه هیولا',emoji:'🏰',x:425,y:105,color:'#ef4444',story:'نبرد نهایی! هیولای ضرب را شکست بده.'}];
+const HEROES=[{id:'boy',emoji:'🦸',name:'پسر شجاع'},{id:'girl',emoji:'🦸‍♀️',name:'دختر باهوش'},{id:'robot',emoji:'🤖',name:'ربات باهوش'},{id:'cat',emoji:'🐱',name:'گربه چابک'}];
+function heroEmoji(){let h=HEROES.find(x=>x.id===(stu&&stu.hero));return h?h.emoji:'🦸'}
+function setHero(id){if(!stu)return;stu.hero=id;DB.students[stu.national_code]=stu;localStorage.setItem('stu',JSON.stringify(stu));saveDB();renderAdventure()}
+function landClick(n){if(!isUnlocked(n))return lockedMsg(n);startLevel(n)}
+function renderAdventure(){let box=$('adventure');if(!box||!stu)return;
+ let p=passedLevels(),cur=currentLevel();
+ let heroPick=stu.hero?'':`<div class="advtop" style="display:block;text-align:center"><b>🦸 قهرمانت را انتخاب کن</b><div class="heroPick">${HEROES.map(h=>`<button onclick="setHero('${h.id}')"><span class="em">${h.emoji}</span>${h.name}</button>`).join('')}</div></div>`;
+ let path=LANDS.map(l=>l.x+','+l.y).join(' ');
+ let nodes=LANDS.map(l=>{let un=isUnlocked(l.n),passed=p.includes(l.n),isCur=l.n===cur&&!passed;
+  let stars=passed?'★★★':(un?'☆☆☆':'🔒');
+  return `<g class="advnode ${un?'':'locked'}" onclick="landClick(${l.n})">
+   ${isCur?`<circle class="landGlow" cx="${l.x}" cy="${l.y}" r="52" fill="${l.color}" opacity=".35"/>`:''}
+   <circle class="nodebg" cx="${l.x}" cy="${l.y}" r="40" fill="#1c1207" stroke="${un?l.color:'#6b5510'}" stroke-width="4"/>
+   <text x="${l.x}" y="${l.y+10}" font-size="34" text-anchor="middle">${l.emoji}</text>
+   <text x="${l.x}" y="${l.y+62}" font-size="15" fill="${un?'#ffd84d':'#9c8a63'}" text-anchor="middle" font-weight="bold">${l.name}</text>
+   <text x="${l.x}" y="${l.y+82}" font-size="14" fill="${passed?'#22c55e':un?'#ffd84d':'#9c8a63'}" text-anchor="middle">${stars}</text>
+  </g>`}).join('');
+ let hl=LANDS.find(l=>l.n===cur)||LANDS[0];
+ let hero=`<g class="heroMark"><text x="${hl.x}" y="${hl.y-48}" font-size="34" text-anchor="middle">${heroEmoji()}</text></g>`;
+ let svg=`<svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a5f"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs>
+  <rect width="800" height="520" fill="url(#sky)"/>
+  <circle cx="90" cy="70" r="2" fill="#fff" opacity=".7"/><circle cx="210" cy="40" r="1.5" fill="#fff" opacity=".6"/><circle cx="330" cy="90" r="2" fill="#fff" opacity=".5"/><circle cx="560" cy="60" r="2" fill="#fff" opacity=".7"/><circle cx="720" cy="120" r="1.5" fill="#fff" opacity=".6"/><circle cx="640" cy="420" r="2" fill="#fff" opacity=".4"/><circle cx="180" cy="200" r="1.5" fill="#fff" opacity=".5"/>
+  <polyline points="${path}" fill="none" stroke="#ffd84d" stroke-width="5" stroke-dasharray="12 12" opacity=".75" stroke-linecap="round"/>
+  ${nodes}${hero}
+ </svg>`;
+ box.innerHTML=`<div class="advwrap">${heroPick}<div class="advtop"><span>🗺️ سرزمین <b>${cur}</b> از ۵</span><span>${hl.emoji} ${hl.name}</span><span>${stu.hero?`قهرمان: ${heroEmoji()}`:'قهرمان انتخاب نشده'}</span></div>${svg}</div>`;
+}
 function renderLevels(){let p=passedLevels(),doneToday=dailyPlayed();
  $('dailyMsg').innerHTML=doneToday?`🔒 سناریوی امروز را بازی کرده‌ای. فردا برگرد تا سناریوی روز بعد و سطح تازه‌ات باز شود! (می‌توانی مرور اشتباه‌ها و داشبورد را ببینی)`:`📅 امروز فقط <b>یک سناریو</b> می‌توانی بازی کنی؛ با دقت انتخاب کن! برای باز شدن سطح بعد، دست‌کم ۸۰٪ درست بزن.`;
  $('levels').innerHTML=LEVELS.map(L=>{let un=isUnlocked(L.n),passed=p.includes(L.n);
@@ -523,7 +578,7 @@ function forgotSubmit(){let name=$('fname').value.trim(),nc=normNum($('fnc').val
 window.login=authSubmit;
 
 function showHome(){let _s=$('appearanceSettings');if(_s)_s.removeAttribute('open');window.scrollTo({top:0});$('login').classList.add('hidden');$('game').classList.add('hidden');$('result').classList.add('hidden');$('home').classList.remove('hidden');
- $('hello').textContent=`سلام ${stu.name} 👋`; let d=myData(); $('stats').innerHTML=`کلاس: ${stu.class_name||'سوم'} | ورود: ${stu.login_count} بار | بازی: ${stu.game_count} بار | 🏆 بهترین امتیاز: ${d.best} | 🎯 دقت: ${d.acc}٪${stu.group_name?' | 👥 گروه: '+stu.group_name:''} | 📍 امروز: روز ${todayPlace().day} — ${todayPlace().emoji} ${todayPlace().name} | 🎚️ سطح فعلی: ${LEVELS[currentLevel()-1].name}`; $('groupPanel').innerHTML=''; renderLevels(); showLessons(); renderExams(); renderCustom(); renderMission()}
+ $('hello').textContent=`سلام ${stu.name} 👋`; let d=myData(); $('stats').innerHTML=`کلاس: ${stu.class_name||'سوم'} | ورود: ${stu.login_count} بار | بازی: ${stu.game_count} بار | 🏆 بهترین امتیاز: ${d.best} | 🎯 دقت: ${d.acc}٪${stu.group_name?' | 👥 گروه: '+stu.group_name:''} | 📍 امروز: روز ${todayPlace().day} — ${todayPlace().emoji} ${todayPlace().name} | 🎚️ سطح فعلی: ${LEVELS[currentLevel()-1].name}`; $('groupPanel').innerHTML=''; renderLevels(); renderAdventure(); showLessons(); renderExams(); renderCustom(); renderMission()}
 async function start(mode){curMode=mode;let n=mode==='mixed'?20:(mode==='smart'?8:12);SESSION_PAIRS=buildSessionPairs(n);qs=Array.from({length:n},(_,k)=>make(mode,k));i=0;score=0;correct=0;detail=[];t0=Date.now();
  $('home').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');render();
  setInterval(()=>{if(!$('game').classList.contains('hidden'))$('timer').textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+' ثانیه'},500)}
@@ -594,7 +649,7 @@ function organizeTabs(){
  ['paneHome','paneLearn','paneExam','paneProg','paneGroup'].forEach(x=>{let e=$(x);if(e)e.remove()});
  let anchor=$('levels').parentNode;
  // خانه: پیام روزانه + سطح‌ها + سؤال‌های معلم + مأموریت
- [ $('mission'), $('challengeCard'), $('dailyMsg'), $('levels'), $('customHome') ].forEach(n=>n&&ph.appendChild(n));
+ [ $('mission'), $('adventure'), $('challengeCard'), $('dailyMsg'), $('levels'), $('customHome') ].forEach(n=>n&&ph.appendChild(n));
  // آموزش: درس‌ها + آموزش‌های معلم
  [document.querySelector('h3[style*="آموزش جدول"]'), $('lessons'), $('lessonBox'), $('customLessons')].forEach(n=>n&&pl.appendChild(n));
  // آزمون
