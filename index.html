@@ -289,8 +289,8 @@ function faDayKey(iso){try{return new Date(iso).toLocaleDateString('fa-IR')}catc
 function playedDays(){return new Set(DB.plays.filter(x=>/^level\d$/.test(x.mode||'')).map(x=>faDayKey(x.at))).size}
 function myPlacesPlayed(){return playedDays()}
 function dailyPlayed(){return DB.plays.some(x=>x.national_code===stu.national_code&&x.mode!=='remedial'&&faDayKey(x.at)===faDayKey(new Date().toISOString()))}
-function todayPlace(){let idx=myPlacesPlayed()%30;return {...PLACES[idx],day:idx+1}}
-function placeForQuestion(k){let idx=(myPlacesPlayed()+k)%30;return {...PLACES[idx],day:idx+1}}
+function todayPlace(){let idx=myPlacesPlayed()%30;return {...PLACES[idx],day:idx+1,idx}}
+function placeForQuestion(k){let idx=(myPlacesPlayed()+k)%PLACES.length;return {...PLACES[idx],day:idx+1,idx}}
 
 // ===== سؤال بدون تکرار =====
 function usedKeys(mode){let s=new Set(); if(!stu)return s;
@@ -303,7 +303,13 @@ function uniquePair(mode){let used=usedKeys(mode==='mixed'?'all':mode);let tries
  let a=R(2,10),b=R(1,10);return[a,b]}
 
 
-const SHELF_ITEMS=[{n:'شوینده',e:'🧴'},{n:'تنقلات',e:'🍪'},{n:'مواد غذایی',e:'🥫'},{n:'نوشیدنی',e:'🧃'},{n:'میوه',e:'🍎'},{n:'نان و شیرینی',e:'🍞'},{n:'اسباب‌بازی',e:'🧸'},{n:'لوازم‌التحریر',e:'✏️'}];
+const PLACE_ITEMS=[
+ {n:'سیب',e:'🍎'},{n:'نان',e:'🍞'},{n:'مداد',e:'✏️'},{n:'کتاب',e:'📚'},{n:'پرتقال',e:'🍊'},
+ {n:'توپ',e:'⚽'},{n:'گل',e:'🌻'},{n:'شیرینی',e:'🍰'},{n:'بادبادک',e:'🪁'},{n:'توپ فوتبال',e:'⚽'},
+ {n:'قرص',e:'💊'},{n:'تمبر',e:'✉️'},{n:'آبمیوه',e:'🧃'},{n:'دکمه',e:'🔘'},{n:'تخم مرغ',e:'🥚'},
+ {n:'سیب',e:'🍎'},{n:'ماهی',e:'🐟'},{n:'لیمو',e:'🍋'},{n:'مهره',e:'🔩'},{n:'بطری شیر',e:'🥛'},
+ {n:'فرفره',e:'🪀'},{n:'کفش ورزشی',e:'👟'},{n:'دفتر',e:'📓'},{n:'بسته سبزی',e:'🌿'},{n:'عسل',e:'🍯'},
+ {n:'بلیت بازی',e:'🎟️'},{n:'بلیت بازدید',e:'🎫'},{n:'صدف',e:'🐚'},{n:'گردو',e:'🌰'},{n:'بلیت چرخ و فلک',e:'🎡'}];
 let SESSION_PAIRS=[];
 function shuffled(arr){arr=[...arr];for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function buildSessionPairs(n,focus){
@@ -319,7 +325,7 @@ function shelfVisual(pl,a,b){
  let rows='';for(let r=0;r<a;r++)rows+=`<div class="shelfrow">${pl.emoji.repeat(b)}</div>`;
  return `<p class="muted">📍 روز ${pl.day} از ۳۰ — ${pl.name}</p><div style="text-align:center"><span class="shelf">${rows}</span><br><span class="muted">${a} ردیف/قفسه × ${b} تا در هر ردیف</span></div>`}
 function scenarioQ(a,b,k,label){
- let pl=placeForQuestion(k||0); let it=SHELF_ITEMS[(pl.day+k)%SHELF_ITEMS.length];
+ let pl=placeForQuestion(k||0); let it=PLACE_ITEMS[pl.idx]||PLACE_ITEMS[0];
  let names=['علی','سارا','مریم','رضا','نیلوفر','آوا','کیان','مامان','بابا'],n=pick(names);
  let T=[
   {q:`${pl.emoji} تو در ${pl.name} کار می‌کنی. باید ${it.n}ها را در قفسه بچینی: ${a} قفسه است و در هر قفسه ${b} تا ${it.e} ${it.n} جا می‌شود. روی هم چند ${it.n} چیدی؟`,v:shelfVisual({emoji:it.e,name:pl.name,day:pl.day},a,b)},
@@ -414,7 +420,7 @@ function startLevel(lv){if(!isUnlocked(lv))return lockedMsg(lv);
  qs=Array.from({length:L.count},(_,k)=>smartIdx.has(k)?makeSmart(k):scenarioQ(SESSION_PAIRS[k][0],SESSION_PAIRS[k][1],k,'سطح '+lv+' — '+L.name));
  i=0;score=0;correct=0;detail=[];t0=Date.now();
  $('home').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');render();
- setInterval(()=>{if(!$('game').classList.contains('hidden'))$('timer').textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+' ثانیه'},500)}
+ clearInterval(timerInt);timerInt=setInterval(()=>{if(!$('game').classList.contains('hidden')&&!challenge)$('timer').textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+' ثانیه'},500)}
 
 function tip(a,b){let x=Math.min(a,b),y=Math.max(a,b);
  let tricks={2:'برای ضرب در ۲، عدد را دو بار با هم جمع کن.',5:'عددهای ضرب در ۵ همیشه به ۰ یا ۵ ختم می‌شوند؛ ساعت شمارش کن: ۵،۱۰،۱۵،۲۰...',9:'ترفند ۹: انگشت‌هایت را بشمار! برای ۹×y انگشت yام را خم کن؛ تعداد انگشت‌های سمت چپ دهگان و سمت راست یکان است.',10:'ضرب در ۱۰ یعنی یک صفر جلوی عدد بگذار.'};
@@ -581,7 +587,7 @@ function showHome(){let _s=$('appearanceSettings');if(_s)_s.removeAttribute('ope
  $('hello').textContent=`سلام ${stu.name} 👋`; let d=myData(); $('stats').innerHTML=`کلاس: ${stu.class_name||'سوم'} | ورود: ${stu.login_count} بار | بازی: ${stu.game_count} بار | 🏆 بهترین امتیاز: ${d.best} | 🎯 دقت: ${d.acc}٪${stu.group_name?' | 👥 گروه: '+stu.group_name:''} | 📍 امروز: روز ${todayPlace().day} — ${todayPlace().emoji} ${todayPlace().name} | 🎚️ سطح فعلی: ${LEVELS[currentLevel()-1].name}`; $('groupPanel').innerHTML=''; renderLevels(); renderAdventure(); showLessons(); renderExams(); renderCustom(); renderMission()}
 async function start(mode){curMode=mode;let n=mode==='mixed'?20:(mode==='smart'?8:12);SESSION_PAIRS=buildSessionPairs(n);qs=Array.from({length:n},(_,k)=>make(mode,k));i=0;score=0;correct=0;detail=[];t0=Date.now();
  $('home').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');render();
- setInterval(()=>{if(!$('game').classList.contains('hidden'))$('timer').textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+' ثانیه'},500)}
+ clearInterval(timerInt);timerInt=setInterval(()=>{if(!$('game').classList.contains('hidden')&&!challenge)$('timer').textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+' ثانیه'},500)}
 function render(){if(challenge&&Date.now()>challEnd){finish();return} if(i>=qs.length)return finish(); qShownAt=Date.now(); setTimeout(()=>speakQ(qs[i]&&qs[i].q),60);let q=qs[i];$('progText').textContent=`سؤال ${i+1} از ${qs.length}`;$('bar').style.width=(i/qs.length*100)+'%';
  $('qmode').textContent='بخش: '+q.mode;$('visual').innerHTML=q.visual||'';$('question').textContent=q.q;$('feedback').textContent='';lock=false;
  $('options').innerHTML=(q.customOpts||opts(q.ans)).map(v=>`<button onclick="answer(${v})">${q.optLabels?q.optLabels[v]:v}</button>`).join('')}
@@ -593,7 +599,7 @@ async function answer(v){if(lock)return;lock=true;let q=qs[i],ok=v===q.ans;let f
  if(challenge){$('feedback').innerHTML=ok?(fast?'✅ درست + سرعتی ⭐':'✅ درست!'):'❌ <b style="color:#ffd84d">'+q.ans+'</b>';
   setTimeout(()=>{i++;if(i>=qs.length-5&&qs){let pr=uniquePair('mixed');qs.push(scenarioQ(pr[0],pr[1],qs.length,'چالش زمانی'))}render()},550);return}
  setTimeout(()=>{i++;render()},ok?900:3200)}
-function finish(){if(challenge){clearInterval(challInt);qs=qs.slice(0,detail.length);challenge=false}
+function finish(){if($('game').classList.contains('hidden')){clearInterval(challInt);clearInterval(timerInt);challenge=false;return} if(challenge){clearInterval(timerInt);clearInterval(challInt);qs=qs.slice(0,detail.length);challenge=false}
  let wasExam=curExam;curExam=false;let sec=Math.floor((Date.now()-t0)/1000);
  stu.game_count=(stu.game_count||0)+1; DB.students[stu.national_code]=stu;
  DB.plays.push({national_code:stu.national_code,score,total:qs.length,correct,mode:curMode,duration_sec:sec,at:new Date().toISOString(),best:Math.max(score,(DB.plays.filter(p=>p.national_code===stu.national_code).reduce((m,p)=>Math.max(m,p.score||0),0)))});
@@ -639,7 +645,7 @@ function startExam(lv){if(!isUnlocked(lv))return lockedMsg(lv);
  qs=Array.from({length:n},(_,k)=>smartIdx.has(k)?makeSmart(k):scenarioQ(SESSION_PAIRS[k][0],SESSION_PAIRS[k][1],k,'آزمون سطح '+lv));
  i=0;score=0;correct=0;detail=[];t0=Date.now();
  $('home').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');render();
- setInterval(()=>{if(!$('game').classList.contains('hidden'))$('timer').textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+' ثانیه'},500)}
+ clearInterval(timerInt);timerInt=setInterval(()=>{if(!$('game').classList.contains('hidden')&&!challenge)$('timer').textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+' ثانیه'},500)}
 
 
 // ===== تب‌ها: صفحه خلوت، هر بخش سر جای خودش =====
@@ -800,14 +806,14 @@ function startCustom(){if(dailyPlayed()){alert('📅 امروز یک سناری�
  let pool=DB.customQs.slice(-20);if(!pool.length)return;curMode='custom';curExam=false;SESSION_PAIRS=pool.map(q=>[q.a,q.b]);
  qs=pool.map((q,k)=>scenarioQ(q.a,q.b,k,'سؤال معلم 🤖'));i=0;score=0;correct=0;detail=[];t0=Date.now();
  $('home').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');render();
- setInterval(()=>{if(!$('game').classList.contains('hidden'))$('timer').textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+' ثانیه'},500)}
+ clearInterval(timerInt);timerInt=setInterval(()=>{if(!$('game').classList.contains('hidden')&&!challenge)$('timer').textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+' ثانیه'},500)}
 function renderCustom(){let ch=$('customHome'),cl=$('customLessons');if(!ch)return;
  ch.innerHTML=DB.customQs.length?`<h3 style="color:#ffd84d;margin-top:18px">🤖 سؤال‌های جدید معلم</h3><div class="mode" onclick="startCustom()"><b>✨ تمرین سؤال‌های معلم (${Math.min(20,DB.customQs.length)} سؤال)</b><p>تازه از پنل معلم تولید شده‌اند</p></div>`:'';
  cl.innerHTML=DB.customLessons.length?`<h3 style="color:#ffd84d;margin-top:18px">📖 آموزش‌های جدید معلم</h3>`+DB.customLessons.slice(0,3).map(l=>`<div class="card"><b style="color:#ffd84d">${l.title}</b><pre style="white-space:pre-wrap;font-family:inherit">${l.body}</pre></div>`).join(''):''}
 
 function clearLoginFields(){['pname','pchild','ppw','tname','tpw','nc','pw','name','rnc','rpw','grp','gcode','fname','fnc','fnewpw','terr','err'].forEach(id=>{let e=$(id);if(e)e.value='';else if(id==='err'||id==='terr'){}});['err','terr'].forEach(id=>{let e=$(id);if(e)e.textContent=''})}
 function logout(){clearLoginFields();stu=null;localStorage.removeItem('stu');['home','game','result'].forEach(id=>$(id)&&$(id).classList.add('hidden'));$('login').classList.remove('hidden');renderSaved();window.scrollTo({top:0})}
-let challenge=false,challEnd=0,challInt=null;
+let challenge=false,challEnd=0,challInt=null,timerInt=null;
 function startChallenge(){curMode='challenge';curExam=false;challenge=true;SESSION_PAIRS=buildSessionPairs(15,'mixed');qs=SESSION_PAIRS.map((pr,k)=>scenarioQ(pr[0],pr[1],k,'چالش زمانی'));i=0;score=0;correct=0;detail=[];t0=Date.now();challEnd=Date.now()+60000;$('home').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');render();clearInterval(challInt);challInt=setInterval(()=>{let el=$('timer');if(el)el.textContent='⏱ '+Math.max(0,Math.ceil((challEnd-Date.now())/1000))+' ثانیه مانده';if(Date.now()>challEnd){clearInterval(challInt);finish()}},250)}
 function report(){if(!teacherSession){alert('اول وارد حساب معلم شوید');return}let rows=Object.values(DB.students).map(st=>{let s=studentStats(st.national_code);return [st.name,st.national_code,st.class_name||'',st.group_name||'',st.login_count||0,s.plays,s.acc+'٪',s.correct+'/'+s.total,s.wrong,s.best,s.points]});window.__csv=[['نام','کد ملی','کلاس','گروه','ورود','بازی','دقت','درست/کل','اشتباه','بهترین امتیاز','مجموع امتیاز'],...rows];$('rep').innerHTML='<div style="overflow:auto"><table><tr>'+window.__csv[0].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table></div><button class="smallbtn" onclick="downloadCSV()">⬇️ دانلود CSV گزارش</button><p class="muted">رمز دانش‌آموز: <button class="smallbtn" onclick="'+"teacherResetPwPrompt()"+'">ریست رمز</button></p>';}
 function teacherResetPwPrompt(){let nc=prompt('کد ملی دانش‌آموز برای ریست رمز:');if(nc)teacherResetPw(normNum(nc))}
